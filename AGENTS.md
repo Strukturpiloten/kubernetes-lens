@@ -38,33 +38,22 @@ Independently review the exact head and require successful protected checks befo
 never bypass protections. Synchronize and clean only recorded task worktrees/merged branches.
 This standing workflow authorizes no release or publication. All release workflows remain validation-only.
 
-## Agent roles
+## Agent delegation
 
-Use [`presentation_worker`](.codex/agents/presentation-worker.toml) with `gpt-6.1-terra` and
-`medium` reasoning for bounded documentation, website presentation, visual inspection, and small
-presentation fixes with explicit expected behavior. Escalate architecture, native-format semantics,
-security, migrations, and ambiguous changes to a Sol agent. A Sol reviewer independently checks the
-result; Terra does not replace required review or complete gates. Task-specific Terra effort may be
-`medium`, `high`, or `xhigh`. This role grants no additional permissions or browser/API mutation,
-publication, or deployment authority. The allocation follows [OpenAI model guidance](https://learn.chatgpt.com/docs/model-selection)
-and [Terra capabilities](https://developers.openai.com/api/docs/models/gpt-6.1-terra); compare
-representative results rather than assuming superiority.
-Start a new trusted project session to load changed role definitions; editing TOML does not switch
-already running agents.
-
-The maintainer explicitly selects the primary `gpt-6.1-sol` with `xhigh` reasoning for this repository.
-The default subagent and the implementation, specification research, and review roles use
-`gpt-6.2-sol` with `high` reasoning. Bounded read-only exploration and check-only verification
-use `gpt-6-luna` with `high` reasoning. Task-specific subagents may use `gpt-6.2-sol`,
-`gpt-6.1-terra`, `gpt-6-luna`, or `gpt-6.2-astra` with `medium`, `high`, or `xhigh` reasoning.
-Reserve `gpt-6.2-astra` for very hard tasks and select it through the generic subagent's model and
-reasoning overrides.
+BoxFerry owns primary-agent selection and worker-role definitions. Follow
+[BoxFerry's agent policy](https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#agent-roles-and-verification)
+and [role definitions](https://github.com/Strukturpiloten/boxferry/tree/main/.codex/agents).
+Apply the KubernetesLens requirements below to each assignment.
 
 Define the task, repository, checkout, and file ownership before delegation. Keep delegation within
 eight subagents plus the primary (nine total) and assign one writer per checkout. Do not use nested
 agents to evade the limit. Workers respect hard write boundaries and report files, behavior,
 focused tests, and unresolved risks. Reviewers assess original requirements and independent
 expected behavior. The primary owns all cross-repository integration and writes.
+
+Escalate architecture, native-format semantics, security, migrations, and ambiguous changes that
+arise during bounded presentation work to the primary. Presentation inspection of browsers and
+APIs is read-only. Independent review and the complete gate still apply to presentation changes.
 
 ## Infrastructure changes
 
