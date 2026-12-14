@@ -533,7 +533,7 @@ mod protected_path_scratch_tests {
             });
             let mut out = Vec::new();
             protected_paths("", &tree, &context(&processing), &mut out);
-            assert!(out.is_empty());
+            assert!(out.is_empty(), "nonmatching branches must produce no protected paths");
             assert!(!processing.exhausted());
             charged.push(processing.charged_payload_bytes());
         }
@@ -631,10 +631,10 @@ mod protected_path_scratch_tests {
             let processing = NativeOperationBudget::new(limits);
             let mut out = Vec::new();
             protected_paths("", &tree, &context(&processing), &mut out);
-            assert!(out.is_empty());
+            assert!(out.is_empty(), "an incomplete traversal must retain no protected paths");
             assert!(processing.exhausted());
             protected_paths("", &tree, &context(&processing), &mut out);
-            assert!(out.is_empty());
+            assert!(out.is_empty(), "an exhausted traversal must retain no protected paths");
         }
     }
 }

@@ -1315,7 +1315,10 @@ fn actual_namespace_and_service_account_obey_lower_public_operation_limits() -> 
         document("v1", "ServiceAccount", json!({"secrets":secrets})),
     ] {
         let set = resources(&value)?;
-        assert!(validate_for_target(&set, &target).is_empty());
+        assert!(
+            validate_for_target(&set, &target).is_empty(),
+            "ordinary validation must emit no findings for the fixture"
+        );
         let ceiling = NativeProcessingLimits {
             max_payload_bytes: 512,
             ..NativeProcessingLimits::default()

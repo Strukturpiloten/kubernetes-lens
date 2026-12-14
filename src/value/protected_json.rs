@@ -225,8 +225,7 @@ impl ProtectedJsonBuilder {
             max_key = max_key.max(key.len());
         }
         // Conservative comparator allowance before sorting any private keys.
-        let levels =
-            usize::try_from(usize::BITS - children.len().leading_zeros()).map_err(|_| processing.fail(phase))?;
+        let levels = usize::try_from(children.len().bit_width()).map_err(|_| processing.fail(phase))?;
         let comparisons = children
             .len()
             .checked_mul(levels.checked_add(1).ok_or_else(|| processing.fail(phase))?)

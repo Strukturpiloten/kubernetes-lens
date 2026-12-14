@@ -399,18 +399,19 @@ class RepositoryPolicyTests(unittest.TestCase):
         )
 
     def test_rust_minimum_and_normal_toolchain_drift_fail(self) -> None:
+        changed = snapshot()
+        channel = tomllib.loads(changed["rust-toolchain.toml"])["toolchain"]["channel"]
+        channel_line = f'channel = "{channel}"'
         for old_minimum in ("1.85.0", "1.98.0"):
             with self.subTest(minimum=old_minimum):
                 self.rejected(
                     "Cargo.toml", 'rust-version = "1.98.1"', f'rust-version = "{old_minimum}"'
                 )
                 self.rejected("clippy.toml", 'msrv = "1.98.1"', f'msrv = "{old_minimum}"')
-                self.rejected(
-                    "rust-toolchain.toml", 'channel = "1.98.1"', f'channel = "{old_minimum}"'
-                )
-        changed = snapshot()
+                self.rejected("rust-toolchain.toml", channel_line, f'channel = "{old_minimum}"')
+        major, minor, _ = map(int, channel.split("."))
         changed["rust-toolchain.toml"] = changed["rust-toolchain.toml"].replace(
-            'channel = "1.98.1"', 'channel = "1.99.0"'
+            channel_line, f'channel = "{major}.{minor + 1}.0"'
         )
         validate(changed)
 

@@ -105,7 +105,10 @@ fn source_minor_boundaries_and_unserved_storage_class_api_remain_explicit() -> T
         "apiVersion: storage.k8s.io/v1beta1\nkind: StorageClass\nmetadata: {name: old}\nprovisioner: example.csi\n",
     )?;
     assert!(beta.documents()[0].resource::<StorageClass>().is_none());
-    assert!(!beta.findings().is_empty());
+    assert!(
+        !beta.findings().is_empty(),
+        "the unserved storage version must produce a finding"
+    );
     Ok(())
 }
 

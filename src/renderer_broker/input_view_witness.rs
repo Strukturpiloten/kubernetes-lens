@@ -1034,8 +1034,8 @@ mod tests {
         assert!(wait_observer::receive_ack_chunk(&reader)?.is_none());
         net::shutdown(&writer, net::Shutdown::Write)?;
         let eof = wait_observer::receive_ack_chunk(&reader)?.ok_or("missing EOF")?;
-        assert!(eof.bytes.is_empty());
-        assert!(eof.credentials.is_empty());
+        assert!(eof.bytes.is_empty(), "EOF must carry no bytes");
+        assert!(eof.credentials.is_empty(), "EOF must carry no credentials");
         assert_eq!(parsed.eof()?, b"{}");
         Ok(())
     }

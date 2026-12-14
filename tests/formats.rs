@@ -900,7 +900,10 @@ fn generated_quantity_defaults_and_overlay_errors_preserve_native_lexemes() -> T
         &invalid,
         vec!["kustomize-5.8.3".into()],
     ))?;
-    assert!(!failure.native_findings.is_empty());
+    assert!(
+        !failure.native_findings.is_empty(),
+        "an invalid variation must produce a native finding"
+    );
     assert!(!format!("{failure:?}").contains("not-a-quantity"));
     Ok(())
 }
@@ -1622,7 +1625,10 @@ fn zero_roots_and_empty_wrappers_keep_validation_and_explicit_flatten_policy() -
             &chart(),
             vec!["helm-4.3.0".into()],
         ))?;
-        assert!(!refusal.native_findings.is_empty());
+        assert!(
+            !refusal.native_findings.is_empty(),
+            "refused generation must produce a native finding"
+        );
         assert!(refusal.native_findings.iter().any(|finding| finding.wrapper.is_some()));
         if source.contains("CronJobList") {
             assert!(
@@ -1811,7 +1817,10 @@ fn generated_observations_follow_caller_intent_without_implicit_stripping() -> T
     let base = String::from_utf8(file(&stripped, "base/resources.yaml")?)?;
     assert!(!base.contains("resourceVersion"));
     assert!(!base.contains("status"));
-    assert!(!stripped.native_findings().is_empty());
+    assert!(
+        !stripped.native_findings().is_empty(),
+        "stripping observations must produce a native finding"
+    );
     Ok(())
 }
 
