@@ -1127,11 +1127,17 @@ class HostedWorkflowControls(unittest.TestCase):
     def test_manual_only_pinned_read_only_workflow_and_mutations(self):
         original = self.source()
         self.validate(original)
+        runner_lines = re.findall(r'^    runs-on: ubuntu-[0-9]{2}\.[0-9]{2}$', original, re.M)
+        self.assertEqual(len(runner_lines), 1)
         for before, after in [('workflow_dispatch:', 'push:'), ('contents: read', 'contents: write'),
                               ('persist-credentials: false', 'persist-credentials: true'),
-                              ('ubuntu-24.04', 'ubuntu-latest'), ('timeout-minutes: 5', 'timeout-minutes: 30')]:
-            with self.assertRaises(AssertionError):
-                self.validate(original.replace(before, after, 1))
+                              (runner_lines[0] + '\n', '    runs-on: ubuntu-latest\n'),
+                              ('timeout-minutes: 5', 'timeout-minutes: 30')]:
+            with self.subTest(before=before):
+                mutated = original.replace(before, after, 1)
+                self.assertNotEqual(mutated, original)
+                with self.assertRaises(AssertionError):
+                    self.validate(mutated)
 
     def test_executed_pre_checkout_guard_rejects_mismatches_and_shell_text_is_data(self):
         body = textwrap.dedent(self.source().split('        run: |\n', 1)[1].split('      - name:', 1)[0])

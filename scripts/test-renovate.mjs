@@ -427,10 +427,42 @@ assert(
 const timezoneOwners = actual.filter((row) => row.dep.depName === "jiff-tzdb");
 assert.equal(timezoneOwners.length, 1, "bundled timezone pin has exactly one owner");
 assert.equal(timezoneOwners[0].manager, "cargo");
+const binaryFile = "Cargo.toml";
+const binaryOriginal = files.get(binaryFile);
+const binarySource = spawnSync(
+  "python3",
+  [
+    "-c",
+    [
+      "import json, sys, tomllib",
+      "dependencies = tomllib.loads(sys.stdin.read())['dependencies']",
+      "print(json.dumps(dependencies.get('base64')))",
+    ].join("\n"),
+  ],
+  { input: binaryOriginal, encoding: "utf8", timeout: 5_000, maxBuffer: 8_192 },
+);
+assert.equal(binarySource.status, 0, binarySource.stderr || binarySource.error?.message);
+const binaryDependency = JSON.parse(binarySource.stdout);
+assert(binaryDependency, "base64 must have an inline dependency declaration");
+assert.match(binaryDependency.version, /^=\d+\.\d+\.\d+$/, "base64 must declare an exact version");
+assert.equal(binaryDependency["default-features"], false, "base64 must disable its default features");
+const binaryDeclaration = binaryOriginal.match(
+  /^base64[ \t]*=[ \t]*\{([^}\n]*)\}[ \t]*(?:#.*)?$/m,
+);
+assert(binaryDeclaration, "base64 must have an inline dependency declaration");
+const [binaryLine, binaryOptions] = binaryDeclaration;
+const binaryVersion = binaryOptions.match(
+  /((?:^|,)[ \t]*version[ \t]*=[ \t]*")(=\d+\.\d+\.\d+)(?="[ \t]*(?:,|$))/,
+);
+assert(binaryVersion, "base64 must have a replaceable exact version field");
+const [binaryVersionField, binaryVersionPrefix, binaryPin] = binaryVersion;
+assert.equal(binaryPin, binaryDependency.version);
 const binaryOwners = actual.filter((row) => row.dep.depName === "base64");
 assert.equal(binaryOwners.length, 1, "native binary pin has exactly one owner");
-assert.equal(binaryOwners[0].manager, "cargo");
-assert.equal(binaryOwners[0].dep.currentValue, "=0.22.1");
+const [binaryRow] = binaryOwners;
+assert.equal(binaryRow.file, binaryFile);
+assert.equal(binaryRow.manager, "cargo");
+assert.equal(binaryRow.dep.currentValue, binaryPin);
 const rendererPins = ["nix", "rustix", "command-fds", "close_fds", "sha2"];
 for (const name of rendererPins) {
   const owners = actual.filter((row) => row.dep.depName === name);
@@ -688,30 +720,38 @@ try {
       );
     }
   }
-  const binaryRow = binaryOwners[0];
-  const binaryOriginal = files.get(binaryRow.file);
-  await fs.writeFile(path.join(scratch, binaryRow.file), binaryOriginal);
+  const [binaryMajor, binaryMinor, binaryPatch] = binaryPin.slice(1).split(".");
+  const binaryReplacement = `=${binaryMajor}.${binaryMinor}.${BigInt(binaryPatch) + 1n}`;
+  assert.notEqual(binaryReplacement, binaryPin);
+  await fs.writeFile(path.join(scratch, binaryFile), binaryOriginal);
   const binaryUpgrade = {
     ...binaryRow.extraction,
     ...binaryRow.dep,
     manager: "cargo",
-    packageFile: binaryRow.file,
+    packageFile: binaryFile,
     depIndex: binaryRow.extraction.deps.indexOf(binaryRow.dep),
-    newValue: "=0.22.2",
+    newValue: binaryReplacement,
   };
   const binaryUpdated = await doAutoReplace(binaryUpgrade, binaryOriginal, false);
-  assert(
-    binaryUpdated && binaryUpdated !== binaryOriginal,
-    "actual Cargo replacement advances the binary pin",
+  assert.notEqual(binaryUpdated, binaryOriginal, "actual Cargo replacement advances the binary pin");
+  const updatedBinaryLine = binaryLine.replace(
+    binaryVersionField,
+    `${binaryVersionPrefix}${binaryReplacement}`,
   );
-  const binaryAfter = await cargo.extractPackageFile(binaryUpdated, binaryRow.file, {});
-  assert.equal(binaryAfter.deps[binaryUpgrade.depIndex].currentValue, "=0.22.2");
-  assert(
-    binaryUpdated.includes("default-features = false"),
-    "replacement preserves disabled default features",
+  assert.equal(
+    binaryUpdated,
+    binaryOriginal.replace(binaryLine, () => updatedBinaryLine),
+    "Cargo replacement changes only the exact base64 version",
   );
-  const absentBinary = binaryOriginal.replace(/^base64 =.*\n/m, "");
-  await fs.writeFile(path.join(scratch, binaryRow.file), absentBinary);
+  const binaryAfter = new Map([[binaryFile, binaryUpdated]]);
+  ownership(await inventory(binaryAfter), expected(binaryAfter));
+  const absentBinary = binaryOriginal.replace(`${binaryLine}\n`, "");
+  assert.notEqual(
+    absentBinary,
+    binaryOriginal,
+    "the missing base64 fixture must remove its declaration",
+  );
+  await fs.writeFile(path.join(scratch, binaryFile), absentBinary);
   assert.equal(
     await doAutoReplace(binaryUpgrade, absentBinary, false),
     absentBinary,
