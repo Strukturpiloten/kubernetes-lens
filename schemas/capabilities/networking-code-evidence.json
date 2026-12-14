@@ -140,9 +140,9 @@
   ],
   "field_selection_rule": "Catalogue pointers define requested inventory; typed codec capability members and selected validators establish only admitted local field behavior. Context/opaque outcomes remain visible; a catalogue row is not native API evidence.",
   "source_sha256": {
-    "src/capability.rs": "9b86a700e91f99c3a733023f048f810055ae9ba765ac85000efc6d5f3b572147",
+    "src/capability.rs": "30f2e39dd8c26796baf701aecd2049f8157bbfc04c9e4aba845e4f46e3e2017f",
     "src/diagnostic.rs": "a193fb5a3bcc318984b28f5aeb2018e41b1e0100158eb9673de825fd815a4373",
-    "src/generation.rs": "238dbb8990f64a8d63113d6205eef6a76f795671caf35df4ce2f4745b4f6c1f4",
+    "src/generation.rs": "7d92b382cc20e300b00f772134dd691add836acfcddbb9889a430ae773db1f98",
     "src/graph.rs": "149648d245f0b4fad904f25aef3bc7013fbaae5ecb16495229e815fd2c30d56d",
     "src/model.rs": "c94a9748cd431c33a6770415a5f2d79725f4b45bf6f0b241870c1c3a02e4a997",
     "src/registry.rs": "484d8e7b85fc2a90dc26fe6996bfc923ad7758852315b6749c83fc6c76b1934c",

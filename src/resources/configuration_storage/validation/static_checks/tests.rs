@@ -50,7 +50,10 @@ fn private_json_preflight_exhaustion_is_sticky_and_never_a_shape_error() -> Test
         };
         assert_limit(validate_private_map(Some(bytes), ".dockerconfigjson", &mut check));
         assert_limit(validate_private_map(Some(b"{}"), ".dockerconfigjson", &mut check));
-        assert!(findings.is_empty());
+        assert!(
+            findings.is_empty(),
+            "exhausted private validation must emit no findings"
+        );
         assert!(!format!("{findings:?}").contains("private-budget-fixture"));
     }
     Ok(())
@@ -73,7 +76,10 @@ fn private_json_calls_share_the_same_scratch_budget() -> TestResult {
     assert!(validate_private_map(Some(b"{}"), ".dockercfg", &mut check).is_ok());
     assert_eq!(ctx.fields.processing.charged_payload_bytes(), 256);
     assert_limit(validate_private_map(Some(b"null"), ".dockercfg", &mut check));
-    assert!(findings.is_empty());
+    assert!(
+        findings.is_empty(),
+        "exhausted private validation must emit no findings"
+    );
     Ok(())
 }
 #[test]
@@ -95,7 +101,7 @@ fn configmap_size_scan_stops_before_a_native_size_finding() -> TestResult {
     );
     let mut findings = Vec::new();
     assert_limit(root.check(&ctx, &mut findings));
-    assert!(findings.is_empty());
+    assert!(findings.is_empty(), "an incomplete size scan must emit no findings");
     assert_eq!(ctx.fields.processing.charged_payload_bytes(), 0);
     Ok(())
 }
@@ -138,7 +144,10 @@ fn topology_scratch_and_comparison_charges_stop_before_invalidity() -> TestResul
                 out: &mut findings,
             },
         ));
-        assert!(findings.is_empty());
+        assert!(
+            findings.is_empty(),
+            "an incomplete topology check must emit no findings"
+        );
     }
     Ok(())
 }
@@ -187,7 +196,7 @@ fn lookup_charges_grow_with_member_count() -> TestResult {
     };
     assert!(check.lookup("k", 0).is_ok());
     assert_limit(check.lookup("k", 512));
-    assert!(findings.is_empty());
+    assert!(findings.is_empty(), "an incomplete key lookup must emit no findings");
     Ok(())
 }
 

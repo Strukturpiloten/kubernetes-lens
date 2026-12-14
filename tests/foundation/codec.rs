@@ -415,7 +415,10 @@ fn review_internal_duplicate_wrapper_ids_cannot_overwrite_reconstruction() -> Te
     )
     .required()?;
     assert_eq!(resources.lists()[0].id(), crate::model::ListId(0));
-    assert!(resources.lists()[0].item_ids().is_empty());
+    assert!(
+        resources.lists()[0].item_ids().is_empty(),
+        "the empty list must have no item IDs"
+    );
     assert_eq!(resources.lists()[0].source().source, SourceId(0));
     assert!(resources.lists()[0].collection().is_none());
     resources.lists[1].id = resources.lists[0].id;

@@ -1198,8 +1198,9 @@ pub(super) fn launch(args: &[String]) -> Result<()> {
         CString::new("LANG=C").map_err(|_| "observer-environment")?,
         CString::new("LC_ALL=C").map_err(|_| "observer-environment")?,
     ];
-    nix::unistd::fexecve(&tool, &tool_arguments, &env).map_err(|_| "observer-tool-exec")?;
-    Ok(())
+    nix::unistd::fexecve(&tool, &tool_arguments, &env)
+        .map(|never| match never {})
+        .map_err(|_| "observer-tool-exec")
 }
 fn decimal_end(raw: &str) -> Result<u64> {
     if raw.is_empty() || raw.starts_with('0') || !raw.bytes().all(|b| b.is_ascii_digit()) {

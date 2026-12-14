@@ -2738,7 +2738,10 @@ mod finite_enum_tests {
         assert_eq!(array.len(), 2);
         assert_eq!(array[0].path, Some(FieldPath::parse("/modes/1")?));
         assert_eq!(array[1].path, Some(FieldPath::parse("/modes/2")?));
-        assert!(findings(&TreeNode::new(TreeValue::Null), NativeProcessingLimits::default())?.is_empty());
+        assert!(
+            findings(&TreeNode::new(TreeValue::Null), NativeProcessingLimits::default())?.is_empty(),
+            "null access modes must produce no findings"
+        );
         Ok(())
     }
     #[test]

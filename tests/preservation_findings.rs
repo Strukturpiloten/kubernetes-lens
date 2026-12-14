@@ -61,8 +61,7 @@ fn unadmitted(artifact: &GeneratedArtifact) -> Vec<&Finding> {
         let pointer = finding
             .path
             .as_ref()
-            .map(|path| path.reveal(&ExplicitSourceAccess::explicitly_allow_raw_source()))
-            .unwrap_or_default();
+            .map_or_default(|path| path.reveal(&ExplicitSourceAccess::explicitly_allow_raw_source()));
         let mut local = pointer.as_str();
         // Preservation pointers qualify every containing List; target checks
         // identify the same occurrence in its document-local namespace.
@@ -138,7 +137,10 @@ fn root_preservation_warns_with_private_actionable_evidence_and_preserves_bytes(
             position.byte_offset,
             u64::try_from(ROOT.find("{token").ok_or("fixture token missing")?)?
         );
-        assert!(!warning.remediation().is_empty());
+        assert!(
+            !warning.remediation().is_empty(),
+            "the warning must provide remediation"
+        );
         let bytes = generated.reveal_bytes(&ExplicitArtifactAccess::explicitly_allow_raw_artifact());
         assert!(std::str::from_utf8(bytes)?.contains("source-private"));
         let debug = format!("{generated:?} {warning:?} {warning}");
@@ -248,7 +250,10 @@ fn admitted_free_form_maps_do_not_become_unknown_configuration() -> TestResult {
         "apiVersion: v1\nkind: ConfigMap\nmetadata: {name: config, labels: {vendor: custom}, annotations: {vendor: custom}}\ndata: {vendor: source-private}\nbinaryData: {vendor-binary: AQID}\n---\napiVersion: v1\nkind: Secret\nmetadata: {name: secret}\ndata: {vendor: AQID}\nstringData: {vendor: secret-private}\n---\napiVersion: v1\nkind: Pod\nmetadata: {name: pod}\nspec:\n  containers:\n  - name: c\n    image: image\n    resources:\n      requests: {example.test/vendor: '1', cpu: '1'}\n      limits: {example.test/vendor: '1', cpu: '2'}\n",
     )?;
     let generated = artifact(&resources, &preserve())?;
-    assert!(unadmitted(&generated).is_empty());
+    assert!(
+        unadmitted(&generated).is_empty(),
+        "generation must emit no unadmitted-field findings"
+    );
     let strict = GenerationOptions {
         opaque_fields: OpaqueFieldPolicy::Block,
         ..preserve()
@@ -462,7 +467,10 @@ fn recursive_typed_crd_schemas_are_admitted_beyond_static_depth_for_each_layout(
                 },
             )
             .map_err(|findings| format!("recursive typed CRD was blocked: {findings:?}"))?;
-            assert!(unadmitted(&generated).is_empty());
+            assert!(
+                unadmitted(&generated).is_empty(),
+                "generation must emit no unadmitted-field findings"
+            );
             assert_eq!(output_json(&generated)?, document);
         }
         if beta {
@@ -586,7 +594,10 @@ fn protected_schema_enum_and_example_are_admitted_only_with_explicit_include() -
                 },
             )
             .map_err(|findings| format!("protected schema Include failed: {findings:?}"))?;
-            assert!(unadmitted(&generated).is_empty());
+            assert!(
+                unadmitted(&generated).is_empty(),
+                "generation must emit no unadmitted-field findings"
+            );
             assert_eq!(output_json(&generated)?, document);
             let debug = format!("{generated:?}");
             for private in ["private~/key", "enum-private", "example-private", "private-example"] {

@@ -359,8 +359,14 @@ fn source_free_finite_authoring_works_and_copied_partial_holder_cannot_author() 
 fn presence_cardinality_malformed_values_and_duplicates_remain_distinct() -> TestResult {
     for value in [json!([]), Value::Null, json!(["ReadWriteOnce", "ReadWriteOnce"])] {
         let mut resources = set(&stateful(&value, None, 1)?)?;
-        assert!(paths(&resources, 37, FindingCode::NativeFieldInvalid)?.is_empty());
-        assert!(paths(&resources, 37, FindingCode::UnadmittedField)?.is_empty());
+        assert!(
+            paths(&resources, 37, FindingCode::NativeFieldInvalid)?.is_empty(),
+            "admitted access modes must produce no invalid-field paths"
+        );
+        assert!(
+            paths(&resources, 37, FindingCode::UnadmittedField)?.is_empty(),
+            "admitted access modes must produce no unadmitted-field paths"
+        );
         let Presence::Value(spec) = &claim(&mut resources, 0)?.spec else {
             return Err("spec".into());
         };
@@ -401,7 +407,8 @@ fn presence_cardinality_malformed_values_and_duplicates_remain_distinct() -> Tes
             37,
             FindingCode::UnadmittedField
         )?
-        .is_empty()
+        .is_empty(),
+        "absent access modes must produce no unadmitted-field paths"
     );
     Ok(())
 }

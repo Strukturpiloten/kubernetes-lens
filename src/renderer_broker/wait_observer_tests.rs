@@ -407,7 +407,10 @@ fn actual_recvmsg_missing_or_wrong_credentials_cannot_contribute_ack() -> TestRe
     let (mut sender, receiver) = UnixStream::pair()?;
     sender.write_all(b"{}\n")?;
     let chunk = receive_ack_chunk(&receiver)?.ok_or("test-missing-chunk")?;
-    assert!(chunk.credentials.is_empty());
+    assert!(
+        chunk.credentials.is_empty(),
+        "the stream without passcred must carry no credentials"
+    );
     assert!(
         Ack::default()
             .feed(&chunk.bytes, &chunk.credentials, expected, chunk.invalid, 10)

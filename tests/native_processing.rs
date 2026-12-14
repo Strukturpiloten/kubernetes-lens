@@ -636,7 +636,10 @@ fn generic_list_metadata_validation_obeys_lower_work_budget() -> TestResult {
     text.push_str("items: []\n");
     let resources = require(set(&text, &ParseLimits::default()))?;
     let target = target()?;
-    assert!(kubernetes_lens::validate_for_target(&resources, &target).is_empty());
+    assert!(
+        kubernetes_lens::validate_for_target(&resources, &target).is_empty(),
+        "default-budget list metadata validation must emit no findings"
+    );
     for units in [0, 1] {
         let findings = kubernetes_lens::validate_for_target_with_limits(
             &resources,

@@ -903,7 +903,7 @@ mod bounded_json_capacity_tests {
             let shared = processing.clone();
             let mut out = String::new();
             assert!(bounded_json(&node, &mut out, &processing).is_err());
-            assert!(out.is_empty());
+            assert!(out.is_empty(), "budget failure must leave output empty");
             assert!(shared.exhausted());
             assert!(bounded_json(&TreeNode::string(""), &mut out, &shared).is_err());
         }
@@ -3242,7 +3242,10 @@ mod preservation_sequence_proof_tests {
             let mut proofs = PreservationSourceProofs::new(document, &tree, &processing);
             for _ in 0..2 {
                 assert_eq!(preservation_source_position(&mut proofs, &vendor_path("p")?)?, None);
-                assert!(proofs.completed_sequences.is_empty());
+                assert!(
+                    proofs.completed_sequences.is_empty(),
+                    "a denied position must retain no proof"
+                );
             }
         }
         Ok(())
@@ -3278,7 +3281,10 @@ mod preservation_sequence_proof_tests {
                 ..NativeProcessingLimits::default()
             });
             let mut next_pass = PreservationSourceProofs::new(bound_document, &bound_document.original, &lowered);
-            assert!(next_pass.completed_sequences.is_empty());
+            assert!(
+                next_pass.completed_sequences.is_empty(),
+                "a new pass must start without proofs"
+            );
             let error = next_pass
                 .sequence_eq(&before, &after)
                 .err()
@@ -3313,7 +3319,10 @@ mod preservation_sequence_proof_tests {
                 .ok_or("incomplete proof retained")?;
             assert_eq!(error.code, FindingCode::LimitExceeded);
             assert!(error.path.is_none());
-            assert!(proofs.completed_sequences.is_empty());
+            assert!(
+                proofs.completed_sequences.is_empty(),
+                "an incomplete proof must not be retained"
+            );
             assert!(proofs.sequence_eq(&before, &after).is_err());
         }
         for payload_failure in [false, true] {
@@ -3422,7 +3431,10 @@ mod preservation_sequence_proof_tests {
         let mut authored_proofs =
             PreservationSourceProofs::new(authored_document, &authored_document.original, &processing);
         assert_eq!(preservation_source_position(&mut authored_proofs, &path)?, None);
-        assert!(authored_proofs.completed_sequences.is_empty());
+        assert!(
+            authored_proofs.completed_sequences.is_empty(),
+            "authored input must retain no source proof"
+        );
         Ok(())
     }
 }
@@ -3980,7 +3992,7 @@ mod pending_frame_budget_tests {
             .ok_or("uncharged frame accepted")?;
             assert_eq!(error.code, FindingCode::LimitExceeded);
             assert!(error.path.is_none());
-            assert!(pending.is_empty());
+            assert!(pending.is_empty(), "budget failure must enqueue no child");
             assert!(processing.exhausted());
             assert!(
                 extension_admission_push_child(

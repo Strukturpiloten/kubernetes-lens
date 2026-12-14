@@ -286,12 +286,18 @@ fn target_api_boundaries_and_finite_gate_settings() -> TestResult<()> {
     t.feature_gates
         .states
         .insert(FeatureGateId::GenericEphemeralVolume, FeatureGateState::Disabled);
-    assert!(!t.findings().is_empty());
+    assert!(
+        !t.findings().is_empty(),
+        "disabling the feature gate must produce a finding"
+    );
     let mut t = target(20)?;
     t.feature_gates
         .states
         .insert(FeatureGateId::ProcMountType, FeatureGateState::Unknown);
-    assert!(!t.findings().is_empty());
+    assert!(
+        !t.findings().is_empty(),
+        "the unknown gate state must produce a finding"
+    );
     Ok(())
 }
 #[test]
@@ -1131,7 +1137,10 @@ fn wrapper_findings_disambiguate_equal_positions_in_distinct_sources() -> TestRe
                 .iter()
                 .filter(|finding| finding.code == code)
                 .collect::<Vec<_>>();
-            assert!(!findings.is_empty());
+            assert!(
+                !findings.is_empty(),
+                "each expected wrapper finding code must be present"
+            );
             for finding in findings {
                 let subject = finding.wrapper.required()?;
                 assert!(matches!(subject.source.source, SourceId(11 | 22)));
