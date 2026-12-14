@@ -148,3 +148,32 @@ default branch reaches the protected publisher; see ADR 0105. Release-plz stays 
 consumers share one Renovate owner group for workflow refs, checkouts and automation-sha inputs.
 External review protections, credentials/Trusted Publisher registration, complete native acceptance
 and the exact-main validation-only hosted run remain pending; #16 and BoxFerry #555 track them.
+
+The [BoxFerry #735](https://github.com/Strukturpiloten/boxferry/issues/735) consumer candidate starts
+from protected KubernetesLens `0b6b3474d8a3b84e4f29f7dc5480d471af2c0062`, whose manifest and
+registered eligibility listener select BoxFerry `0aece357141870375bb872d5fd258a4e12961850`.
+It selects published BoxFerry `b44bbde9244a1ef503957d4780ab35bd5777535f` in the interface-1
+manifest, both Renovate presets, CI, the eligibility listener and Release validation. The same
+candidate includes the reviewed manifest and lock repair for `sha2`, `command-fds`, Serde and
+`serde_json`. The seven-job [validation policy](../scripts/validation-policy.json) retains its
+exact bytes. The selected producer passed its protected merge-group and push-main checks, and its
+normal distributor advanced `automation-v1` to that exact revision. Independent offline checks
+verified the consumer pin substitutions, locked dependency delta and local interface-1 forwarding.
+See [BoxFerry #764](https://github.com/Strukturpiloten/boxferry/pull/764), the
+[producer push-main run](https://github.com/Strukturpiloten/boxferry/actions/runs/49209254681)
+and the [distribution run](https://github.com/Strukturpiloten/boxferry/actions/runs/49210828400).
+
+For the first PR and merge group, the new API workflow compares each exact tested revision with
+its protected Git base through the private locked development path. The exact base still selects
+the installed reader, and each event requires its own candidate admission receipt from that
+reader. On the first protected push, CI reads policy from the landed candidate and the development
+API comparison still uses the protected predecessor from `push.before`. The landed listener then
+selects the new revision for later applicable events. Local and manual development checks use the
+shared baseline selector through the existing API task and workflow inputs. Release validation
+continues to require its distinct published-purpose proof, including the positive initial contract
+when applicable. See the [private locked baseline decision](https://github.com/Strukturpiloten/boxferry/blob/b44bbde9244a1ef503957d4780ab35bd5777535f/docs/decisions/0105-private-locked-git-api-baseline.md).
+
+Independent consumer source review, the complete local gate with the exported API task, exact PR
+and merge-group `Required CI`, and the first protected main readback remain pending for this
+candidate. Producer checks and isolated comparator evidence establish their own source and event
+identities. Repository settings verification remains in [#16](https://github.com/Strukturpiloten/kubernetes-lens/issues/16).
