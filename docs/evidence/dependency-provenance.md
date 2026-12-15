@@ -165,3 +165,42 @@ rules unchanged. `scripts/test-renovate.mjs` verifies actual extraction of both 
 checkout SHA/tag replacement and effective consumer policy. The standard-library collector adds
 no dependency, distribution, installer or managed version; observed host hashes/version prefixes
 are historical per-run facts and do not become another inventory or admitted native tool manifest.
+
+## base64 0.23.1 adoption
+
+On 2026-12-15, KubernetesLens adopted exact `base64 0.23.1` with default features disabled.
+The signed squash `491bef3448a56d1ddb5003899b7f49796d2d9cc0` changed only Cargo.toml and Cargo.lock.
+The native Cargo manager remains the sole Renovate owner. [KubernetesLens #86](https://github.com/Strukturpiloten/kubernetes-lens/pull/86)
+
+The registry archive SHA-256 is `ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5`,
+matching Cargo.lock. The registry records publication at 2026-08-04 12:34:31.976297 UTC and marked
+the version unyanked during review. The archive declares Rust 1.71.0 and MIT OR Apache-2.0, includes
+both license texts, and has no normal or build dependencies.
+[Release metadata](https://crates.io/api/v1/crates/base64/0.23.1) ·
+[Sparse index](https://index.crates.io/ba/se/base64) ·
+[Registry archive](https://static.crates.io/crates/base64/base64-0.23.1.crate)
+
+The locked default and all-feature graphs activate no base64 features, including `simd-unsafe`.
+The bounded slice calls use the scalar `GeneralPurpose` engine. The focused `native_processing`
+suite passed all 13 tests on each of Rust 1.98.1 and 1.100.1 against the isolated version overlay.
+The protected Rust job also ran these tests on the squash. The evidence covers canonical padding
+and output, native unused trailing bits and CR/LF, redaction and processing bounds. Kubernetes
+native conformance remains pending.
+[Codec tests](https://github.com/Strukturpiloten/kubernetes-lens/blob/491bef3448a56d1ddb5003899b7f49796d2d9cc0/tests/native_processing.rs) ·
+[Protected Rust job](https://github.com/Strukturpiloten/kubernetes-lens/actions/runs/49463107899/job/152264945500)
+
+Ordinary CI passed on synthetic candidate `8da9345f229bc8467ece4a969f3deb215f43bb6c`. Both installed
+BoxFerry #768 callbacks recorded the same passing base64 row under the ordinary 72-hour third-party
+rule. [Ordinary CI](https://github.com/Strukturpiloten/kubernetes-lens/actions/runs/49411568207/attempts/1) ·
+[Requested receipt](https://github.com/Strukturpiloten/kubernetes-lens/actions/runs/49411576592/attempts/1) ·
+[Completed receipt](https://github.com/Strukturpiloten/kubernetes-lens/actions/runs/49415476153/attempts/1)
+
+Protected CI passed on the squash and its waiter accepted the exact #768 requested receipt against
+sole parent `e658c3d171e61b72a6568b91c5c5da6915ad9acf`. That receipt retained the incomplete-history
+fence and suspended effects. The separate protected completion callback refused an unready queue
+source binding and produced no checkpoint. The squash's first push passed, with no new age
+evaluation for the accepted dependency.
+[Protected CI](https://github.com/Strukturpiloten/kubernetes-lens/actions/runs/49463107899/attempts/1) ·
+[Protected requested receipt](https://github.com/Strukturpiloten/kubernetes-lens/actions/runs/49463113173/attempts/1) ·
+[Failed completion callback](https://github.com/Strukturpiloten/kubernetes-lens/actions/runs/49465276928/attempts/1) ·
+[First push](https://github.com/Strukturpiloten/kubernetes-lens/actions/runs/49465311376/attempts/1)
