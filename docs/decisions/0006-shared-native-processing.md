@@ -37,6 +37,9 @@ access remains separate and generation's protected-output denial remains the def
 bytes does not prove UTF-8, PEM, certificate validity, TLS acceptance or API-server admission.
 The approved backend is exact base64 0.22.1, without default features, owned once by Cargo/Renovate.
 
+On 2026-12-15, #86 adopted exact base64 0.23.1 with default features disabled under the same codec
+contract. See the [version-specific dependency evidence](../evidence/dependency-provenance.md#base64-0231-adoption).
+
 Quantity comparison orders exact supplied mathematical values independently of native rounding,
 capping, field acceptance and controller/provisioning behavior. Existing grammar, source spelling
 and normalized coefficient/scale authority remain unchanged. Each comparison precharges 533
