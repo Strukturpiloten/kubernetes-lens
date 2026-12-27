@@ -4846,16 +4846,13 @@ fn apply_observation_output(
             let permitted = options.opaque_fields == OpaqueFieldPolicy::PreserveWithFinding
                 && options.protected_output == ProtectedOutput::Include
                 && doc.evidence.origin != crate::source::EvidenceOrigin::NativeAuthored;
-            let unchanged = if permitted {
-                match observation_node(&doc.original, &path, processing)?
+            let unchanged = permitted
+                && match observation_node(&doc.original, &path, processing)?
                     .zip(observation_node(tree, &path, processing)?)
                 {
                     Some((original, effective)) => same_observation_payload(original, effective, processing)?,
                     None => false,
-                }
-            } else {
-                false
-            };
+                };
             if !unchanged {
                 let mut refusal = Finding::error(FindingCode::UnadmittedField, Phase::Generation)
                     .for_resource(doc.id)
