@@ -121,7 +121,8 @@ Focused offline tests cover ten API roots and source-free construction, native f
 boundaries, unknown/null preservation, typed and explicit edits, private output and existing graph
 hooks. They are not native API-server, renderer, controller, CNI or runtime conformance. The frozen
 native conformance evidence remains pending. The [local cohort evidence](../schemas/capabilities/networking-code-evidence.json)
-records code hashes and focused offline tests. The primary owns integration and the complete gate.
+records code hashes and focused offline tests. Follow the [repository integration and validation rules](../AGENTS.md#verification-and-authorization)
+for changes to this cohort.
 
 Normalized duplicate Service merge keys, including absent or empty Service protocol plus explicit TCP at the same
 front port, keep ADR 0004's association safety guard: the supplier is unavailable with MergeConflict
@@ -213,7 +214,8 @@ report refusal stops later traversal. Direct helper regressions exercise termina
 without turning exhausted parsing into field invalidity. Independent fixtures cover the corrected
 boundaries, supplied and source-free output reparse/fixed points, raw default preservation, and
 Service merge/graph comparison behavior. The formerly ignored native Namespace integration test is enabled against the delivered access
-codec. Focused success does not discharge the primary complete gate or native conformance obligations.
+codec. For ordinary PRs, follow the [changed-file checks](testing.md#local-validation-before-a-pull-request).
+Local CI is optional for ordinary PRs. Native conformance still requires its own evidence.
 
 The static expectations come from immutable Apache-2.0 Kubernetes implementation/API witnesses,
 including [the exact-floor discovery validator](https://github.com/kubernetes/kubernetes/blob/8f1e5bf0b9729a899b8df86249b56e2c74aebc55/pkg/apis/discovery/validation/validation.go),

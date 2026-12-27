@@ -46,11 +46,12 @@ It uses job-local OIDC or the version-limited bootstrap credential, waits for re
 and retains the producer's idempotent existing-version behavior. It creates no tag, GitHub Release
 or deployment. Actual publication and hosted validation dispatch are separately authorized tasks.
 
-Before authorized Git/PR work, the primary inspects status and scoped diff, uses the issue branch,
-formats, runs the complete gate after the final edit, independently reviews and checks the exact
-head. Failures or incomplete checks block commit/push/PR. The primary owns Git/GitHub writes and
-exact-head merge safeguards; workers cannot perform them. Follow repository protections without
-admin override. External settings that could not be read or changed are tracked in #16.
+Ordinary release preparation is within the standing grant for assigned work. A preparation PR
+follows the [changed-file checks](testing.md#local-validation-before-a-pull-request) and the
+[designated Integration writer and protected admission rules](../AGENTS.md#verification-and-authorization).
+Release qualification retains the complete local gate after the final edit, the hosted release
+checks on the exact candidate, and the approval and permission requirements above. External
+settings that could not be read or changed are tracked in #16.
 
 Packaging includes the renderer Rust sources, focused source-only tests and `docs/formats.md`.
 The helper and gate binaries require `supervised-renderer`; provisioning the system broker remains

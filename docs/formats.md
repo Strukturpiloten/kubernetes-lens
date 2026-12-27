@@ -274,9 +274,9 @@ removed and no caller policy is silently replaced.
 profile/catalogue arguments, missing/remote/plugin/cyclic references, cumulative limits, explicit
 mock execution failures, literal-template escaping, finite values and deterministic generated
 projects with explicit native overlay edits. These focused cases are not official-tool conformance.
-Primary owns owning ADR/API documentation integration, the complete repository gate and all Git or
-GitHub writes. Tool oracle fixtures, official lint/build/package/reimport outcomes and independently
-expected native resources remain pending under issues #2/#3/#4/#8/#14/#15.
+Apply the [repository integration and validation rules](../AGENTS.md#verification-and-authorization)
+to changes in this area. Tool oracle fixtures, official lint/build/package/reimport outcomes and
+independently expected native resources remain pending under issues #2/#3/#4/#8/#14/#15.
 
 ### Bounded local v1beta1 vars
 
