@@ -10,14 +10,16 @@ configures Ruff and ty for its automation entrypoints. Native fixture controls r
 existing independent source-contract suite.
 
 KubernetesLens keeps its Rust, minimum-version, dependency/license, repository-policy, package,
-and documentation tests in `scripts/validation-policy.json`. Its unpublished release workflow
-validates the complete candidate and cannot publish. Ordinary checks never start a cluster or VM.
-Native qualification remains independently pending.
+and documentation tests in `scripts/validation-policy.json`. The release workflow validates the
+complete candidate by default. Deliberate publication requires a separately approved dispatch
+under the [release policy](releasing.md). Native qualification remains independently pending and
+ordinary checks never start a cluster or VM.
 
-For change-aware feedback, run `python3 scripts/validation-plan.py run-local`. Finish with
-`./scripts/format-lint.sh --fix` and `./scripts/check-all.sh --check` before submitting changes.
-The complete gate is publication evidence only after all required checks succeed on the final
-candidate.
+Before opening or updating an ordinary PR, follow the [local changed-file checks](testing.md#local-validation-before-a-pull-request).
+For optional change-aware feedback, use `python3 scripts/validation-plan.py run-local`. The complete
+local gate remains available. The hosted planner still selects jobs from trusted policy and
+`Required CI` and the protected queue still govern admission. Release checks apply to the exact
+candidate under the release policy.
 
 Rollout is tracked in [KubernetesLens #75](https://github.com/Strukturpiloten/kubernetes-lens/issues/75).
 The bootstrap first trusts policy tasks and the privileged admission service on main. A subsequent

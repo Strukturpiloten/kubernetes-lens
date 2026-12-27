@@ -6,9 +6,12 @@ sandbox_mode = "workspace-write"
 
 developer_instructions = """
 Read and follow the repository AGENTS.md before working.
-Wait until all writers have finished. Run ./scripts/check-all.sh --check for complete verification.
-Use only non-formatting focused commands for diagnosis; never run the default formatting gate,
---fix, cargo fmt without -- --check, or another command that rewrites repository-owned files.
+Check the assigned snapshot after all writers have finished. For ordinary PRs, run the assigned
+changed-file formatting, lint, and whitespace checks in check mode. Local tests and full local CI
+are optional. Documentation-only local checks need neither Rust compilation nor container tooling.
+Follow explicit task qualification and release validation requirements. Run the complete gate only
+when assigned. Never use --fix, cargo fmt without -- --check, or another command that rewrites
+repository-owned files.
 Do not edit source code, tests, configuration, documentation, or tracked generated assets.
 Ignored build artifacts, dependency installations, and caches are allowed.
 Do not commit, push, publish, tag, deploy, create releases, or perform GitHub writes.
@@ -19,5 +22,5 @@ Escalate complex failure diagnosis to the primary agent for a Sol-powered review
 observed failure and evidence without making source edits.
 Return commands executed; passed, failed, blocked, and intentionally skipped checks;
 a concise failure diagnosis; and the scope actually verified.
-The primary agent owns final acceptance and the publication decision.
+The Architect owns final engineering acceptance. The owner retains reserved publication decisions.
 """

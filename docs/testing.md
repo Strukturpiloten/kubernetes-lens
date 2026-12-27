@@ -1,5 +1,21 @@
 # Testing
 
+## Local validation before a pull request
+
+Run the applicable formatting, lint and whitespace checks on the changed files after the final
+edit and before committing or opening or updating an ordinary PR. Use the repository's existing
+tool options, scoped to the files being submitted. For Markdown, use the pinned Prettier and
+markdownlint-cli2 commands in the [development guide](development-environment.md). Use
+`git diff --check` for the working diff and `git diff --cached --check` for staged changes.
+Documentation-only local checks, including checks for `AGENTS.md`, need neither Rust compilation
+nor container tooling.
+
+Local tests and full local CI are optional for ordinary PRs. Explicit task qualification and
+release checks retain their requirements. Protected admission requires hosted `Required CI` and
+the other checks, reviews and approvals required by the protected queue.
+
+## Validation suites
+
 The complete gate is `./scripts/check-all.sh --check`; `--fix` performs the same checks with formatting
 first. `format-lint.sh` runs no tests. Lightweight contracts cover trusted-base PR planning, aggregate
 failure/skip propagation, repository/release boundaries, and real Renovate extraction and policy.
@@ -35,7 +51,7 @@ foundation and typed resource cohorts. A separate Cargo integration harness exec
 policy suite. These tests establish offline Rust behavior. API-server, cluster and runtime
 conformance evidence belongs to [#7](https://github.com/Strukturpiloten/kubernetes-lens/issues/7).
 
-PR and merge-queue prose changes select file/link quality and dependency admission without Rust
+In hosted CI, PR and merge-queue prose changes select file/link quality and dependency admission without Rust
 builds, native fixture suites, or Renovate OCI extraction. Executable examples and all other
 changes select every job in the trusted policy. Main, manual dispatch and release validation
 always select every job.
@@ -109,7 +125,7 @@ Wrapper-subject regressions distinguish equal-position sources, multiple documen
 and failed decode attempts without disclosing source values. They are not fake production codecs or runtime conformance.
 
 Foundation fixture provenance is in `fixtures/foundation/README.md`. All named compatibility
-cells remain pending. Focused checks never replace the primary agent's final complete gate.
+cells remain pending. Focused checks supply offline evidence for the cases they exercise.
 
 JSON primitive checks are `cargo test --locked --test exact_json_number --test protected_json`.
 Internal snapshot cases cover raw numeric magnitude, duplicate keys, malformed numbers and private
@@ -149,9 +165,10 @@ discovery and witness failure controls.
 
 These tests neither acquire official sources nor execute Helm/Kustomize, native corpus acceptance,
 API validation or runtime commands. Corpus bytes remain in caller-owned public caches and private
-destinations; metadata and scripts remain excluded from the Cargo package. Actual package-list
-verification and the final complete gate remain required during primary integration. Passing
-preparation/admission tests does not satisfy the pending #14 native acceptance or #2 runtime cells.
+destinations. Metadata and scripts remain excluded from the Cargo package. For the official fixture
+qualification, verify the actual Cargo package list and run the complete local gate after the final
+integration edit. Passing preparation/admission tests does not satisfy the pending #14 native
+acceptance or #2 runtime cells.
 
 Extension development checks use `cargo test --locked --lib --test extensions
 --test extensions_final_corrections`. Tests independently cover typed stable/beta roots,

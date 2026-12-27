@@ -26,10 +26,10 @@ The `0.1.0` manifest version is a local package identity, not a published releas
 
 ## Development
 
-Use the existing [shared BoxFerry development environment](docs/development-environment.md).
-Run `./scripts/format-lint.sh --fix`, then `./scripts/check-all.sh --check`.
-Formatting and linting alone are not validation evidence. The complete gate packages locally;
-it does not publish, apply configuration, contact a cluster or create resources.
+Use the [shared BoxFerry development tools](docs/development-environment.md) as needed. Before an
+ordinary PR, run the applicable [changed-file checks](docs/testing.md#local-validation-before-a-pull-request).
+Local tests and the complete local gate are available for additional feedback. Documentation-only
+local checks need neither Rust compilation nor container tooling.
 
 ## Project documents
 

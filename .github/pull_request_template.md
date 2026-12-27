@@ -4,7 +4,9 @@ Describe the observable behavior and issue scope.
 
 ## Validation
 
-Record format/lint, complete gate after the final edit, independent review, and any limitations.
+Record the changed-file formatting, lint and whitespace checks run after the final edit. Include
+independent review, any additional validation run, and any explicit qualification or release checks
+that apply to this change.
 
 ## Contracts
 

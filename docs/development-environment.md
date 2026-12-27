@@ -17,8 +17,8 @@ image. This route runs outside the devcontainer and has no implicit fallback. It
 a new workflow container image or install host/guest packages. Hosted kind qualification remains
 separate pending work in #62; ordinary CI, manual and release validation do not boot this guest.
 
-Prerequisites: the shared Rust/file-quality tools, Git, Python 3.11 or newer (standard-library tomllib),
-Node from the shared environment and Podman for local operational artifact extraction.
+The optional complete local gate uses the shared Rust and file-quality tools, Git, Python 3.11 or
+newer (standard-library tomllib), Node, and Podman for local operational artifact extraction.
 The complete local gate prepares the Renovate runtime during documentation checks. For a focused
 run, use `python3 scripts/prepare-renovate.py --engine podman` followed by
 `node scripts/test-renovate.mjs`. Hosted full documentation checks use the same launcher with
@@ -47,11 +47,14 @@ development environment. Image qualification belongs to that producer, including
 read-only, non-root execution. The consumer keeps its explicit 100-column configuration,
 preserved prose, file lists, YAML markers, ignores and native checks unchanged.
 
-Run `cargo ci-check`, `cargo ci-clippy`, `cargo ci-test`, `cargo ci-doctest`, `cargo ci-doc`, and
-`cargo ci-policy` for focused work. The policy alias runs a Cargo integration harness that delegates the repository Python contracts.
-`./scripts/format-lint.sh --fix` formats/lints only and caps Clippy at two jobs unless
-`KUBERNETES_LENS_LINT_JOBS` is set. Finish with `./scripts/check-all.sh --check` after the final edit.
-Use `python3 scripts/validation-plan.py run-local` for feedback, never as publication evidence.
+For an ordinary PR, follow the [changed-file checks](testing.md#local-validation-before-a-pull-request).
+Use the individual file tools on the changed paths. Local documentation-only work needs neither
+Rust compilation nor a container engine. For optional focused Rust feedback, use `cargo ci-check`,
+`cargo ci-clippy`, `cargo ci-test`, `cargo ci-doctest`, `cargo ci-doc` or `cargo ci-policy`. The policy
+alias runs a Cargo integration harness that delegates the repository Python contracts.
+`./scripts/format-lint.sh --fix` formats/lints the repository and caps Clippy at two jobs unless
+`KUBERNETES_LENS_LINT_JOBS` is set. `./scripts/check-all.sh --check` runs complete local validation.
+`python3 scripts/validation-plan.py run-local` provides optional change-aware local feedback.
 
 The complete gate requires MSRV 1.98.1 already installed; a missing toolchain fails preflight.
 It accepts only worktree-local CARGO_TARGET_DIR. Keep build artifacts, caches and local graphs ignored.
