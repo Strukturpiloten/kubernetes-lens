@@ -143,10 +143,13 @@ def validate(files: dict[str, str]) -> None:
         "no fabricated release record before initial publication"
     )
     agent = tomllib.loads(files[".codex/config.toml"])
-    assert agent["model"] == "gpt-6.1-sol" and agent["model_reasoning_effort"] == "xhigh"
-    assert agent["agents"]["max_concurrent_threads_per_session"] == 8
-    assert agent["agents"]["default_subagent_model"] == "gpt-6.2-sol"
-    assert agent["agents"]["default_subagent_reasoning_effort"] == "high"
+    assert agent["model"] == "gpt-6.2-sol" and agent["model_reasoning_effort"] == "medium"
+    assert agent["agents"] == {
+        "enabled": True,
+        "max_concurrent_threads_per_session": 4,
+        "default_subagent_model": "gpt-6.2-sol",
+        "default_subagent_reasoning_effort": "medium",
+    }
     policy = json.loads(files["scripts/validation-policy.json"])
     ci = files[".github/workflows/ci.yml"]
     jobs = set(re.findall(r"^  ([a-z][a-z-]*):$", ci.split("\njobs:\n", 1)[1], re.M))
@@ -331,29 +334,61 @@ class RepositoryPolicyTests(unittest.TestCase):
         self.assertFalse((ROOT / "scripts/install-file-tools.sh").exists())
 
     def test_agent_role_files_match_supported_standalone_schema(self) -> None:
-        for role, model, effort, sandbox in (
-            ("implementation-worker", "gpt-6.2-sol", "high", "workspace-write"),
-            ("specification-researcher", "gpt-6.2-sol", "high", "read-only"),
-            ("reviewer", "gpt-6.2-sol", "high", "read-only"),
-            ("presentation-worker", "gpt-6.1-terra", "medium", "workspace-write"),
-            ("verifier", "gpt-6-luna", "high", "workspace-write"),
-        ):
-            agent = tomllib.loads((ROOT / f".codex/agents/{role}.toml").read_text())
-            self.assertTrue(
-                all(agent.get(field) for field in ("name", "description", "developer_instructions"))
-            )
-            self.assertEqual(agent["model"], model)
-            self.assertEqual(agent["model_reasoning_effort"], effort)
-            self.assertEqual(agent["sandbox_mode"], sandbox)
-            if role == "presentation-worker":
-                for required in (
-                    "explicit file ownership",
-                    "Escalate architecture, native-format semantics, security, migrations",
-                    "Browser and application inspection is read-only",
-                    "Git or GitHub writes",
-                    "A Sol reviewer independently checks the original requirements",
-                ):
-                    self.assertIn(required, agent["developer_instructions"])
+        profiles = (
+            (
+                "implementation-worker.toml",
+                "implementation_worker",
+                "gpt-6.2-sol",
+                "high",
+                "workspace-write",
+            ),
+            (
+                "integration-worker.toml",
+                "integration_worker",
+                "gpt-6.2-sol",
+                "high",
+                "workspace-write",
+            ),
+            (
+                "presentation-worker.toml",
+                "presentation_worker",
+                "gpt-6.1-terra",
+                "medium",
+                "workspace-write",
+            ),
+            ("reviewer.toml", "reviewer", "gpt-6.2-sol", "high", "read-only"),
+            (
+                "specification-researcher.toml",
+                "specification_researcher",
+                "gpt-6.2-sol",
+                "high",
+                "read-only",
+            ),
+            ("verifier.toml", "verifier", "gpt-6-luna", "medium", "workspace-write"),
+        )
+        directory = ROOT / ".codex/agents"
+        self.assertEqual(
+            {path.name for path in directory.glob("*.toml")}, {row[0] for row in profiles}
+        )
+        for filename, name, model, effort, sandbox in profiles:
+            with self.subTest(role=name):
+                agent = tomllib.loads((directory / filename).read_text())
+                self.assertEqual(agent["name"], name)
+                self.assertTrue(agent["description"])
+                instructions = agent["developer_instructions"]
+                self.assertTrue(instructions)
+                self.assertEqual(agent["model"], model)
+                self.assertEqual(agent["model_reasoning_effort"], effort)
+                self.assertEqual(agent["sandbox_mode"], sandbox)
+                if name == "presentation_worker":
+                    for required in (
+                        "explicit file ownership",
+                        "Escalate architecture, specification semantics, security, migrations",
+                        "Browser and application inspection is read-only",
+                        "Leave Git and GitHub writes to the assigned integration worker",
+                        "A Sol reviewer independently checks the original requirements",
+                    ):
+                        self.assertIn(required, instructions)
 
     def rejected(self, name: str, old: str, new: str) -> None:
         changed = copy.deepcopy(snapshot())
@@ -381,22 +416,32 @@ class RepositoryPolicyTests(unittest.TestCase):
             with self.subTest(old=old):
                 self.rejected(".github/workflows/release.yml", old, new)
 
-    def test_license_msrv_and_manager_selection_are_hard_contracts(self) -> None:
+    def test_license_msrv_and_agent_defaults_are_hard_contracts(self) -> None:
         self.rejected("LICENSE", "Mozilla Public License", "Other License")
         self.rejected("Cargo.toml", 'rust-version = "1.98.1"', 'rust-version = "1.85.0"')
-        self.rejected(".codex/config.toml", 'model = "gpt-6.1-sol"', 'model = "gpt-6-sol"')
+        self.rejected(
+            ".codex/config.toml",
+            'model = "gpt-6.2-sol"\nmodel_reasoning_effort',
+            'model = "gpt-6-luna"\nmodel_reasoning_effort',
+        )
+        self.rejected(
+            ".codex/config.toml",
+            '\nmodel_reasoning_effort = "medium"',
+            '\nmodel_reasoning_effort = "high"',
+        )
 
-    def test_default_subagent_selection_drift_fails(self) -> None:
-        self.rejected(
-            ".codex/config.toml",
-            'default_subagent_model = "gpt-6.2-sol"',
-            'default_subagent_model = "gpt-6.1-sol"',
-        )
-        self.rejected(
-            ".codex/config.toml",
-            'default_subagent_reasoning_effort = "high"',
-            'default_subagent_reasoning_effort = "medium"',
-        )
+    def test_subagent_configuration_drift_fails(self) -> None:
+        for old, new in (
+            ("enabled = true", "enabled = false"),
+            ("max_concurrent_threads_per_session = 4", "max_concurrent_threads_per_session = 8"),
+            ('default_subagent_model = "gpt-6.2-sol"', 'default_subagent_model = "gpt-6-luna"'),
+            (
+                'default_subagent_reasoning_effort = "medium"',
+                'default_subagent_reasoning_effort = "high"',
+            ),
+        ):
+            with self.subTest(setting=old):
+                self.rejected(".codex/config.toml", old, new)
 
     def test_rust_minimum_and_normal_toolchain_drift_fail(self) -> None:
         changed = snapshot()
