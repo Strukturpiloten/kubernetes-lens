@@ -44,10 +44,11 @@ the owner: deliberate product or image releases, manual deployments, deployment 
 bypasses or changes to protections, administrative settings or security controls, major out-of-scope
 commitments, irreversible loss of unique work, and access only the owner can provide.
 
-The Architect designates one Integration writer per task for Git and GitHub writes. Prefer a
-usable checked-in `integration_worker` profile. If it is missing or unusable, designate an admitted
-`gpt-6.2-sol` worker at `high` with the original permissions and the same scope and safeguards.
-Other roles retain their assigned permissions and Git and GitHub write restrictions.
+The Architect designates one Integration writer per task for Git, GitHub, and worktree writes. Use the
+checked-in `integration_worker` profile and follow the shared
+[Integration and protected merge rules](docs/development/orca-agents.md#integration-and-protected-merges)
+for any substitution. Other roles retain their assigned permissions and Git and GitHub write
+restrictions.
 
 The Integration writer uses the issue branch, preserves unrelated work, stages explicit paths,
 and checks the exact diff and evidence before committing, pushing or updating the PR. Before an
@@ -60,16 +61,24 @@ the [release policy](docs/releasing.md).
 
 ## Agent delegation
 
-BoxFerry owns primary-agent selection and worker-role definitions. Follow
-[BoxFerry's agent policy](https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#workers-and-subagents)
-and [role definitions](https://github.com/Strukturpiloten/boxferry/tree/main/.codex/agents).
-Apply the KubernetesLens requirements below to each assignment.
+KubernetesLens follows the common BoxFerry and five Lens engineering workflow. Use the local
+[agent collaboration guide](docs/development/orca-agents.md) for role and model selection, admission,
+worker capacity, handoffs, and cleanup. Apply the KubernetesLens [testing policy](docs/testing.md)
+and the product, approval, and infrastructure requirements in this file.
 
-Define the task, repository, checkout, and file ownership before delegation. Keep delegation within
-eight subagents plus the primary (nine total) and assign one writer per checkout. Do not use nested
-agents to evade the limit. Workers respect hard write boundaries and report files, behavior,
-focused tests, and unresolved risks. Reviewers assess original requirements and independent
-expected behavior. The Architect coordinates cross-repository work within each assigned scope.
+Use the checked-in [Codex configuration](.codex/config.toml) and the six local profiles.
+
+- [`implementation_worker`](.codex/agents/implementation-worker.toml)
+- [`integration_worker`](.codex/agents/integration-worker.toml)
+- [`presentation_worker`](.codex/agents/presentation-worker.toml)
+- [`reviewer`](.codex/agents/reviewer.toml)
+- [`specification_researcher`](.codex/agents/specification-researcher.toml)
+- [`verifier`](.codex/agents/verifier.toml)
+
+Define the task, repository, checkout, and file ownership before delegation and assign one writer per
+checkout. Workers respect hard write boundaries and report files, behavior, focused tests, and
+unresolved risks. Reviewers assess original requirements and independent expected behavior. The
+Architect coordinates cross-repository work within each assigned scope.
 
 Escalate architecture, native-format semantics, security, migrations, and ambiguous changes that
 arise during bounded presentation work to the primary. Presentation inspection of browsers and

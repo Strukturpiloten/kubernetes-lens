@@ -1,9 +1,9 @@
-# Task-specific maintainer selection supersedes the older manager default.
-model = "gpt-6.1-sol"
-model_reasoning_effort = "xhigh"
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 
 [agents]
 enabled = true
-max_concurrent_threads_per_session = 8
+# Counts worker threads, excluding the primary session.
+max_concurrent_threads_per_session = 4
 default_subagent_model = "gpt-6.2-sol"
-default_subagent_reasoning_effort = "high"
+default_subagent_reasoning_effort = "medium"
