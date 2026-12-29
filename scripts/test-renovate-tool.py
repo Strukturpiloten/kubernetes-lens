@@ -46,7 +46,8 @@ case "$1" in
     if [ "${MOCK_FAIL_COPY:-0}" = 1 ]; then
       printf 'partial' > "$3/obsolete.js"
       exit 17
-    fi ;;
+    fi
+    cp -p -- "$MOCK_NODE" "$3/node" ;;
   rm)
     test "$2" = --force && test "$3" = "$(cat "$MOCK_CONTAINER")" || exit 9
     if [ "${MOCK_FAIL_CLEANUP:-0}" = 1 ]; then exit 19; fi
@@ -89,6 +90,7 @@ class ExtractionTests(unittest.TestCase):
             **os.environ,
             "PATH": f"{bin_dir}:/usr/bin:/bin",
             "MOCK_ENGINE_LOG": str(self.log),
+            "MOCK_NODE": str(node),
             "MOCK_CONTAINER": str(self.container),
             "MOCK_IMAGE": self.image,
             "MOCK_IDENTITY": self.identity,
