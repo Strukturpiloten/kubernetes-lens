@@ -26,6 +26,9 @@ Add a new numbered ADR when an accepted decision changes; preserve and supersede
 [ADR 0105](0105-explicit-shared-crate-publisher.md) amends unpublished automation restrictions
 with credential-free package proof and an explicit environment-approved shared publisher.
 
+[ADR 0106](0106-changed-file-pr-checks.md) amends the local validation requirements for ordinary
+PRs and records standing Integration authority.
+
 [ADR 0062](0062-owned-qemu-prerequisite.md) adds the explicitly selected external owned-VM
 prerequisite for rootful conformance. Its source contract and pure controls do not establish VM,
 kind, API or controller qualification; the existing rootless refusals remain intact.

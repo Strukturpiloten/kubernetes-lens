@@ -108,8 +108,9 @@ and the [1.29 boundary](https://github.com/kubernetes/kubernetes/blob/3f7a50f386
 The Apache-2.0 witnesses were inspected as local research, not executed, copied, mechanically
 translated or redistributed as fixtures. The authenticated 66-record source receipt and the
 bounded specification contract are retained in the primary handoff evidence; no native command
-was run for these static expectations. Implementation and test evidence remains subject to
-independent review and the primary complete gate.
+was run for these static expectations. Independent review of the implementation and test evidence
+still applies. For ordinary PRs, follow the [changed-file checks](testing.md#local-validation-before-a-pull-request).
+Local CI is optional for ordinary PRs.
 
 ## Corrected graph, selector and profile boundaries
 

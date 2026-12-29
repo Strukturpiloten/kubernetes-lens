@@ -50,8 +50,8 @@ Default authored-intent generation removes only reviewed observations with exact
 Explicit observation preservation retains them under the same opaque/private-output checks.
 Reordered lists and explicit patches use effective coordinates; original evidence and source bytes
 remain immutable. Source-preserving output and successful offline library tests do not prove API
-acceptance, controller behavior or Kubernetes runtime conformance. The primary owns integration,
-public API documentation, remaining core corrections and the complete gate.
+acceptance, controller behavior or Kubernetes runtime conformance. Follow the [repository integration
+and validation rules](../AGENTS.md#verification-and-authorization) for changes to this cohort.
 
 Shared naming completion is tracked by #36, superseding the old #12 dependency link.
 [ADR 0013](decisions/0013-native-naming-and-source-identity.md) defines source retention and

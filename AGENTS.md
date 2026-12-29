@@ -26,34 +26,63 @@ Shared devcontainer tools and Kubernetes pins belong to BoxFerry; do not create 
 
 ## Verification and authorization
 
-Run `./scripts/format-lint.sh --fix` and the complete `./scripts/check-all.sh --check` after the final
-edit. Formatting is not validation evidence; focused checks never replace the complete gate.
-A check-only verifier never edits source. At most one complete/heavy gate runs across the workspace.
-The primary owns integration, the final gate, Git and GitHub writes, and exact-head PR readback.
-No worker commits, stages, pushes, tags, creates branches/worktrees, publishes, deploys or writes GitHub.
+Before committing or opening or updating an ordinary PR, run the applicable formatting, lint and
+whitespace checks on the changed files after the final edit. See [local checks](docs/testing.md#local-validation-before-a-pull-request).
+Local tests and full local CI are optional for ordinary PRs. Documentation-only changes, including
+agent guidance, require neither Rust compilation nor container tooling for local validation.
+Explicit task qualification and release checks still apply. A check-only verifier never edits
+tracked files. Run at most one complete or heavy gate across the workspace at a time.
 
-For authorized task-related primary Git work, use the issue branch, preserve unrelated work, stage
-explicit paths, inspect the exact diff, and run every required check before commit/push/ready PR.
-Independently review the exact head and require successful protected checks before a normal merge;
-never bypass protections. Synchronize and clean only recorded task worktrees/merged branches.
-This standing workflow authorizes no release or publication. All release workflows remain validation-only.
+An owner assignment for implementation or maintenance covers routine engineering, troubleshooting
+and CI recovery, safe Git and worktree operations and cleanup, relevant issues and PRs, ordinary
+release preparation, and eligible protected merges within scope. The grant covers existing
+automatic website or documentation publication triggered by an eligible protected merge.
+Task-specific limits, required reviews, checks, approvals and role permissions govern every action.
+
+The Architect reviews the actual diff and evidence and normally escalates reserved decisions to
+the owner: deliberate product or image releases, manual deployments, deployment behavior changes,
+bypasses or changes to protections, administrative settings or security controls, major out-of-scope
+commitments, irreversible loss of unique work, and access only the owner can provide.
+
+The Architect designates one Integration writer per task for Git, GitHub, and worktree writes. Use the
+checked-in `integration_worker` profile and follow the shared
+[Integration and protected merge rules](docs/development/orca-agents.md#integration-and-protected-merges)
+for any substitution. Other roles retain their assigned permissions and Git and GitHub write
+restrictions.
+
+The Integration writer uses the issue branch, preserves unrelated work, stages explicit paths,
+and checks the exact diff and evidence before committing, pushing or updating the PR. Before an
+eligible protected merge, verify that the independently reviewed head is current, hosted `Required CI`
+and all other required checks and approvals have passed, and the protected queue requirements are
+met. Use the normal protected route with an exact-head safeguard and never bypass protections.
+Synchronize and clean only recorded task worktrees and merged branches after verifying exact inclusion,
+cleanliness and preservation of needed data. KubernetesLens release preparation and publication follow
+the [release policy](docs/releasing.md).
 
 ## Agent delegation
 
-BoxFerry owns primary-agent selection and worker-role definitions. Follow
-[BoxFerry's agent policy](https://github.com/Strukturpiloten/boxferry/blob/main/AGENTS.md#agent-roles-and-verification)
-and [role definitions](https://github.com/Strukturpiloten/boxferry/tree/main/.codex/agents).
-Apply the KubernetesLens requirements below to each assignment.
+KubernetesLens follows the common BoxFerry and five Lens engineering workflow. Use the local
+[agent collaboration guide](docs/development/orca-agents.md) for role and model selection, admission,
+worker capacity, handoffs, and cleanup. Apply the KubernetesLens [testing policy](docs/testing.md)
+and the product, approval, and infrastructure requirements in this file.
 
-Define the task, repository, checkout, and file ownership before delegation. Keep delegation within
-eight subagents plus the primary (nine total) and assign one writer per checkout. Do not use nested
-agents to evade the limit. Workers respect hard write boundaries and report files, behavior,
-focused tests, and unresolved risks. Reviewers assess original requirements and independent
-expected behavior. The primary owns all cross-repository integration and writes.
+Use the checked-in [Codex configuration](.codex/config.toml) and the six local profiles.
+
+- [`implementation_worker`](.codex/agents/implementation-worker.toml)
+- [`integration_worker`](.codex/agents/integration-worker.toml)
+- [`presentation_worker`](.codex/agents/presentation-worker.toml)
+- [`reviewer`](.codex/agents/reviewer.toml)
+- [`specification_researcher`](.codex/agents/specification-researcher.toml)
+- [`verifier`](.codex/agents/verifier.toml)
+
+Define the task, repository, checkout, and file ownership before delegation and assign one writer per
+checkout. Workers respect hard write boundaries and report files, behavior, focused tests, and
+unresolved risks. Reviewers assess original requirements and independent expected behavior. The
+Architect coordinates cross-repository work within each assigned scope.
 
 Escalate architecture, native-format semantics, security, migrations, and ambiguous changes that
 arise during bounded presentation work to the primary. Presentation inspection of browsers and
-APIs is read-only. Independent review and the complete gate still apply to presentation changes.
+APIs is read-only. Presentation changes follow the same local checks and independent review rules.
 
 ## Infrastructure changes
 
